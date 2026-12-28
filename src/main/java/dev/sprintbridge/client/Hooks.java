@@ -8,7 +8,10 @@ import org.lwjgl.input.Keyboard;
 
 /** Fabric replacement for the Forge event handlers (ported December 2026). */
 public final class Hooks {
-    public static void init() { SprintBridge.init(); }
+    public static void init() {
+        ModAssets.register(); // lang file and texture, without any loader API
+        SprintBridge.init();
+    }
     public static void key() {
         Minecraft mc=Minecraft.getMinecraft();
         if(Keyboard.getEventKey()==Keyboard.KEY_UP && Keyboard.getEventKeyState() && !Keyboard.isRepeatEvent()

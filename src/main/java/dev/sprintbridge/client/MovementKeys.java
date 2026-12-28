@@ -6,7 +6,6 @@ import java.util.Iterator;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
-import org.lwjgl.LWJGLUtil;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
@@ -17,7 +16,12 @@ final class MovementKeys {
     private static final Map<Integer, Boolean> requested = new HashMap<>();
     private static final Map<Integer, Boolean> levels = new HashMap<>();
     private static final KeyBinding[] bindings = new KeyBinding[6];
-    private static final boolean WINDOWS = LWJGLUtil.getPlatform() == LWJGLUtil.PLATFORM_WINDOWS;
+    // The native window path needs LWJGL2 internals; OneClient runs LWJGL3.
+    static final boolean WINDOWS = System.getProperty("os.name","").startsWith("Windows") && hasLwjgl2Window();
+    private static boolean hasLwjgl2Window() {
+        try { Display.class.getDeclaredField("display_impl"); return true; }
+        catch (NoSuchFieldException | SecurityException absent) { return false; }
+    }
 
     static boolean hardwareDown(int code) {
         if (code == 0) return false;

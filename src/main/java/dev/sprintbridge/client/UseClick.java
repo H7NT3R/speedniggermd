@@ -5,7 +5,6 @@ import java.lang.reflect.Method;
 import com.sun.jna.platform.win32.User32;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
-import org.lwjgl.LWJGLUtil;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 
@@ -34,7 +33,7 @@ final class UseClick {
             blocker="Mouse binding unavailable or physically held";
             return false;
         }
-        boolean windows=LWJGLUtil.getPlatform()==LWJGLUtil.PLATFORM_WINDOWS && button==1;
+        boolean windows=MovementKeys.WINDOWS && button==1;
         if (windows && WindowButton.physicallyDown()) { blocker="Physical right mouse button held"; return false; }
         // Fabric starts the 12 ms pulse before the window delivers the button event.
         releaseAt=System.nanoTime()+12000000L;
