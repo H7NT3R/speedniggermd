@@ -1,0 +1,33 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build
+        run: |
+          set -o pipefail
+          bash ./gradlew build --stacktrace 2>&1 | tee build-log.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar
+          path: build/libs/*.jar
+      - name: Save the log to the logs branch
+        if: always()
+        run: |
+          cp build-log.txt /tmp/build-log.txt
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git checkout -q --orphan logs
+          git rm -rfq --cached .
+          cp /tmp/build-log.txt .
+          git add -f build-log.txt
+          git commit -qm "build log"
+          git push -qf origin logs
