@@ -10,6 +10,12 @@ repositories {
     mavenCentral()
 }
 
+tasks.create('modJar', Jar) {
+    archiveClassifier = 'dev'
+    from sourceSets.main.output
+    from('LICENSE', 'NOTICE') { into 'META-INF' }
+}
+
 unimined.minecraft {
     version '1.8.9'
     mappings {
@@ -19,13 +25,11 @@ unimined.minecraft {
     legacyFabric {
         loader '0.18.6'
     }
-    // declare the remapped jar by hand (the automatic one hit a task cycle in CI)
     defaultRemapJar = false
-    remap(tasks.jar)
+    remap(tasks.modJar)
 }
 
 dependencies {
-    // loads the mod's lang file and textures
     modImplementation 'net.legacyfabric.legacy-fabric-api:legacy-fabric-api:1.13.5+1.8.9'
 }
 
@@ -34,8 +38,8 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 8
 }
-jar {
-    archiveClassifier = 'dev'
-    from('LICENSE', 'NOTICE') { into 'META-INF' }
+
+// diagnostics for the :jar cycle, printed into the log
+gradle.projectsEvaluated {
+    println "JARDEPS ${tasks.jar.dependsOn}"
 }
-build.dependsOn 'remapJar'
