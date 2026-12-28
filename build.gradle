@@ -26,7 +26,9 @@ unimined.minecraft {
         loader '0.18.6'
     }
     defaultRemapJar = false
-    remap(tasks.modJar)
+    remap(tasks.classes, 'remapModJar') {
+        inputFile.set(tasks.modJar.archiveFile)
+    }
 }
 
 dependencies {
@@ -39,7 +41,8 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 8
 }
 
-// diagnostics for the :jar cycle, printed into the log
 gradle.projectsEvaluated {
-    println "JARDEPS ${tasks.jar.dependsOn}"
+    [tasks.modJar, tasks.remapModJar, tasks.classes].each { t ->
+        println "DIAG ${t.path} dependsOn=${t.dependsOn} resolved=${t.taskDependencies.getDependencies(t)*.path}"
+    }
 }
