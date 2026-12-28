@@ -2,11 +2,11 @@ plugins {
     id 'java'
     id 'xyz.wagyourtail.unimined' version '1.4.1'
 }
-version = '1.7.13-fabric1.8.9'
+version = '1.7.13-ornithe1.8.9'
 group = 'dev.sprintbridge'
 
 repositories {
-    maven { url = 'https://maven.legacyfabric.net' }
+    maven { url = 'https://maven.fabricmc.net' }
     mavenCentral()
 }
 
@@ -19,18 +19,16 @@ tasks.create('modJar', Jar) {
 unimined.minecraft {
     version '1.8.9'
     mappings {
+        ornitheGenVersion = 2
+        calamus()
         searge()
         mcp('stable', '22-1.8.9')
     }
-    legacyFabric {
+    ornitheFabric {
         loader '0.18.6'
     }
     defaultRemapJar = false
     remap(tasks.modJar)
-}
-
-dependencies {
-    modImplementation 'net.legacyfabric.legacy-fabric-api:legacy-fabric-api:1.13.5+1.8.9'
 }
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
